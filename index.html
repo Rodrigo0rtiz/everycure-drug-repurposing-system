@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniCure — Drug Repurposing Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0f1a14;
+    --paper:     #f5f0e8;
+    --sage:      #2d5a3d;
+    --sage-mid:  #4a8a60;
+    --sage-pale: #d4e8da;
+    --coral:     #c45c3a;
+    --coral-pale:#f5e0d8;
+    --teal:      #1d6e72;
+    --teal-pale: #cce8ea;
+    --amber:     #c47a1a;
+    --amber-pale:#f5e8cc;
+    --rule:      rgba(15,26,20,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1.5px solid var(--rule);
+    padding: 0 clamp(1.5rem, 5vw, 5rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    color: var(--sage);
+    letter-spacing: -0.01em;
+  }
+  .logo span { color: var(--coral); font-style: italic; }
+  nav a {
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    opacity: 0.55;
+    margin-left: 2rem;
+    transition: opacity 0.2s;
+  }
+  nav a:hover { opacity: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: clamp(5rem, 12vw, 10rem) clamp(1.5rem, 5vw, 5rem) clamp(4rem, 8vw, 7rem);
+    max-width: 900px;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage-mid);
+    margin-bottom: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 28px; height: 1.5px;
+    background: var(--sage-mid);
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 1.8rem;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--sage);
+  }
+  .hero-sub {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: var(--ink);
+    opacity: 0.72;
+    max-width: 580px;
+    margin-bottom: 2.8rem;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--sage);
+    color: #fff;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.75rem 1.6rem;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .hero-cta:hover { background: var(--ink); transform: translateY(-1px); }
+  .hero-cta svg { width: 14px; height: 14px; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1.5px;
+    background: var(--rule);
+    margin: 0 clamp(1.5rem, 5vw, 5rem);
+  }
+
+  /* ── SECTION SHELL ── */
+  section {
+    padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 5vw, 5rem);
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sage-mid);
+    margin-bottom: 0.9rem;
+  }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.4rem;
+  }
+  .body-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    opacity: 0.78;
+    max-width: 640px;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2px;
+    margin-top: 3.5rem;
+    border: 1.5px solid var(--rule);
+  }
+  .how-card {
+    padding: 2rem 1.8rem;
+    border-right: 1.5px solid var(--rule);
+    background: var(--paper);
+    transition: background 0.2s;
+  }
+  .how-card:last-child { border-right: none; }
+  .how-card:hover { background: var(--sage-pale); }
+  .how-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--sage-mid);
+    opacity: 0.35;
+    line-height: 1;
+    margin-bottom: 0.8rem;
+  }
+  .how-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+  .how-card p {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    opacity: 0.68;
+  }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+  }
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1rem 1.4rem;
+    border: 1.5px solid var(--rule);
+    min-width: 120px;
+    text-align: center;
+    background: var(--paper);
+  }
+  .flow-node.drug  { border-color: var(--coral); background: var(--coral-pale); }
+  .flow-node.target{ border-color: var(--teal);  background: var(--teal-pale); }
+  .flow-node.disease{ border-color: var(--sage); background: var(--sage-pale); }
+  .flow-node-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+  .flow-node-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .flow-node.drug  .flow-node-value { color: var(--coral); }
+  .flow-node.target .flow-node-value { color: var(--teal); }
+  .flow-node.disease .flow-node-value { color: var(--sage); }
+  .flow-arrow {
+    font-size: 1.3rem;
+    opacity: 0.3;
+    padding: 0 0.6rem;
+    line-height: 1;
+  }
+  .flow-caption {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    opacity: 0.45;
+    letter-spacing: 0.06em;
+    margin-top: 0.3rem;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* ── EXAMPLE OUTPUT ── */
+  #output { background: var(--ink); color: #e8ede9; }
+  #output .section-label { color: var(--sage-mid); }
+  #output h2 { color: #f0ece0; }
+  #output .body-text { color: #b8c4bb; opacity: 1; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5px;
+    margin-top: 3rem;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.06);
+  }
+  .match-card {
+    background: #182420;
+    padding: 1.8rem;
+    border: 1.5px solid rgba(255,255,255,0.06);
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .match-card:hover { background: #1e2e29; }
+  .match-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .match-card.score-3::before { background: var(--sage-mid); }
+  .match-card.score-2::before { background: var(--teal); }
+  .match-card.score-1::before { background: rgba(255,255,255,0.2); }
+
+  .score-badge {
+    position: absolute;
+    top: 1.4rem; right: 1.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.55rem;
+    border-radius: 2px;
+  }
+  .score-3 .score-badge { background: var(--sage); color: #d4e8da; }
+  .score-2 .score-badge { background: var(--teal); color: #cce8ea; }
+  .score-1 .score-badge { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+
+  .card-drug {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    color: #f0ece0;
+    margin-bottom: 0.2rem;
+    padding-right: 3.5rem;
+  }
+  .card-approved {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.35);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1.4rem;
+  }
+  .card-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 0.55rem;
+    font-size: 0.875rem;
+  }
+  .card-row-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.35);
+    padding-top: 0.18rem;
+    min-width: 56px;
+    flex-shrink: 0;
+  }
+  .card-row-value { color: #c8d8cc; line-height: 1.5; }
+  .card-row-value.highlight { color: var(--sage-pale); font-weight: 600; }
+  .tag {
+    display: inline-block;
+    background: rgba(29,110,114,0.25);
+    color: #9fd4d8;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+  }
+  .card-explanation {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.42);
+    font-style: italic;
+  }
+
+  /* ── DATA SECTION ── */
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px;
+    margin-top: 3rem;
+    background: var(--rule);
+    border: 1.5px solid var(--rule);
+  }
+  .data-block {
+    background: var(--paper);
+    padding: 1.8rem;
+    transition: background 0.2s;
+  }
+  .data-block:hover { background: #edeae0; }
+  .data-block-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 1rem;
+  }
+  .data-block-title.drugs   { color: var(--coral); }
+  .data-block-title.targets { color: var(--teal);  }
+  .data-block-title.diseases{ color: var(--sage);  }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .pill {
+    font-size: 0.8rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  .pill.drug    { background: var(--coral-pale); color: var(--coral); }
+  .pill.target  { background: var(--teal-pale);  color: var(--teal); }
+  .pill.disease { background: var(--sage-pale);  color: var(--sage); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1.5px solid var(--rule);
+    padding: 2.5rem clamp(1.5rem, 5vw, 5rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-note {
+    font-size: 0.8rem;
+    opacity: 0.4;
+    font-family: 'DM Mono', monospace;
+  }
+  .disclaimer {
+    font-size: 0.75rem;
+    opacity: 0.35;
+    max-width: 420px;
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero > * {
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero .hero-eyebrow  { animation-delay: 0.05s; }
+  .hero h1             { animation-delay: 0.15s; }
+  .hero .hero-sub      { animation-delay: 0.25s; }
+  .hero .hero-cta      { animation-delay: 0.35s; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Mini<span>Cure</span></div>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#output">Results</a>
+    <a href="#data">Data</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Drug repurposing explorer</div>
+  <h1>Old drugs.<br><em>New cures.</em></h1>
+  <p class="hero-sub">
+    MiniCure is a beginner-friendly model of drug repurposing — the idea that
+    a medicine already approved for one disease might treat another, because
+    both diseases share the same biological target.
+  </p>
+  <a href="#how" class="hero-cta">
+    See how it works
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 1v12M1 7l6 6 6-6"/>
+    </svg>
+  </a>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-label">How it works</div>
+  <h2>Three dictionaries.<br>One big idea.</h2>
+  <p class="body-text">
+    The system stores three types of knowledge in Python dictionaries, then
+    follows the connections between them to find matches a researcher might
+    not spot by reading one paper at a time.
+  </p>
+
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-num">01</div>
+      <h3>Drugs and their approved uses</h3>
+      <p>Each drug is stored alongside the disease it already treats. This is the starting point — what we know for certain.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">02</div>
+      <h3>Drugs and their biological targets</h3>
+      <p>Every drug affects proteins or enzymes in the body. This dictionary maps each drug to those targets — the mechanism behind its action.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">03</div>
+      <h3>Targets linked to diseases</h3>
+      <p>Research shows which biological targets play a role in which diseases. This dictionary is the bridge between drugs and new diseases.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">04</div>
+      <h3>Follow the path</h3>
+      <p>The program walks the chain: Drug → Target → Disease. If the final disease is not already treated by that drug, it's a candidate.</p>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="flow-node drug">
+      <span class="flow-node-label">Drug</span>
+      <span class="flow-node-value">Metformin</span>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node target">
+      <span class="flow-node-label">Target</span>
+      <span class="flow-node-value">mTOR</span>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node disease">
+      <span class="flow-node-label">Disease</span>
+      <span class="flow-node-value">Alzheimer's</span>
+    </div>
+    <span class="flow-caption">Metformin is not yet approved for Alzheimer's — but mTOR connects them. That's a repurposing candidate.</span>
+  </div>
+
+  <p class="body-text" style="margin-top:2rem;">
+    The score tells you how confident to be. A score of <strong>1</strong> means one target
+    bridges the drug and disease. A score of <strong>3</strong> means three completely
+    independent targets all point to the same connection — a much stronger signal.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXAMPLE OUTPUT -->
+<section id="output">
+  <div class="section-label">Example output</div>
+  <h2>Top repurposing matches</h2>
+  <p class="body-text">
+    These are the highest-scoring candidates surfaced by the system.
+    Matches are ranked by score — the number of biological targets linking the drug to the new disease.
+  </p>
+
+  <div class="cards-grid">
+
+    <div class="match-card score-3">
+      <span class="score-badge">Score 3</span>
+      <div class="card-drug">Metformin</div>
+      <div class="card-approved">Currently: Type 2 Diabetes</div>
+      <div class="card-row">
+        <span class="card-row-label">For</span>
+        <span class="card-row-value highlight">Aging</span>
+      </div>
+      <div class="card-row">
+        <span class="card-row-label">Targets</span>
+        <span class="card-row-value">
+          <span class="tag">AMPK</span><span class="tag">mTOR</span><span class="tag">Complex I</span>
+        </span>
+      </div>
+      <div class="card-explanation">
+        Metformin may help treat Aging because 3 independent biological targets
+        all point toward this connection — the strongest signal in this dataset.
+      </div>
+    </div>
+
+    <div class="match-card score-2">
+      <span class="score-badge">Score 2</span>
+      <div class="card-drug">Aspirin</div>
+      <div class="card-approved">Currently: Pain, Inflammation, Heart Disease</div>
+      <div class="card-row">
+        <span class="card-row-label">For</span>
+        <span class="card-row-value highlight">Alzheimer's Disease</span>
+      </div>
+      <div class="card-row">
+        <span class="card-row-label">Targets</span>
+        <span class="card-row-value">
+          <span class="tag">COX-1</span><span class="tag">COX-2</span>
+        </span>
+      </div>
+      <div class="card-explanation">
+        Aspirin may help treat Alzheimer's because two separate biological
+        targets (COX-1 and COX-2) both connect them, suggesting a stronger link.
+      </div>
+    </div>
+
+    <div class="match-card score-2">
+      <span class="score-badge">Score 2</span>
+      <div class="card-drug">Ibuprofen</div>
+      <div class="card-approved">Currently: Pain, Inflammation</div>
+      <div class="card-row">
+        <span class="card-row-label">For</span>
+        <span class="card-row-value highlight">Colon Cancer</span>
+      </div>
+      <div class="card-row">
+        <span class="card-row-label">Targets</span>
+        <span class="card-row-value">
+          <span class="tag">COX-1</span><span class="tag">COX-2</span>
+        </span>
+      </div>
+      <div class="card-explanation">
+        Ibuprofen may help treat Colon Cancer because two separate biological
+        targets (COX-1 and COX-2) both connect them, suggesting a stronger link.
+      </div>
+    </div>
+
+    <div class="match-card score-2">
+      <span class="score-badge">Score 2</span>
+      <div class="card-drug">Doxycycline</div>
+      <div class="card-approved">Currently: Bacterial Infections</div>
+      <div class="card-row">
+        <span class="card-row-label">For</span>
+        <span class="card-row-value highlight">Cancer</span>
+      </div>
+      <div class="card-row">
+        <span class="card-row-label">Targets</span>
+        <span class="card-row-value">
+          <span class="tag">MMP-9</span><span class="tag">NF-kB</span>
+        </span>
+      </div>
+      <div class="card-explanation">
+        Doxycycline may help treat Cancer because two separate biological
+        targets (MMP-9 and NF-kB) both connect them, suggesting a stronger link.
+      </div>
+    </div>
+
+    <div class="match-card score-1">
+      <span class="score-badge">Score 1</span>
+      <div class="card-drug">Rapamycin</div>
+      <div class="card-approved">Currently: Organ Transplant Rejection</div>
+      <div class="card-row">
+        <span class="card-row-label">For</span>
+        <span class="card-row-value highlight">Alzheimer's Disease</span>
+      </div>
+      <div class="card-row">
+        <span class="card-row-label">Targets</span>
+        <span class="card-row-value">
+          <span class="tag">mTOR</span>
+        </span>
+      </div>
+      <div class="card-explanation">
+        Rapamycin may help treat Alzheimer's because both are connected
+        through the biological target mTOR.
+      </div>
+    </div>
+
+    <div class="match-card score-2">
+      <span class="score-badge">Score 2</span>
+      <div class="card-drug">Metformin</div>
+      <div class="card-approved">Currently: Type 2 Diabetes</div>
+      <div class="card-row">
+        <span class="card-row-label">For</span>
+        <span class="card-row-value highlight">Cancer</span>
+      </div>
+      <div class="card-row">
+        <span class="card-row-label">Targets</span>
+        <span class="card-row-value">
+          <span class="tag">AMPK</span><span class="tag">mTOR</span>
+        </span>
+      </div>
+      <div class="card-explanation">
+        Metformin may help treat Cancer because two separate biological
+        targets (AMPK and mTOR) both connect them, suggesting a stronger link.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider" style="background: rgba(255,255,255,0.06);"></div>
+
+<!-- DATA IN THE SYSTEM -->
+<section id="data" style="background: var(--ink); color: #e8ede9;">
+  <div class="section-label" style="color: var(--sage-mid);">The knowledge base</div>
+  <h2 style="color: #f0ece0;">Everything the system knows</h2>
+  <p class="body-text" style="color: #b8c4bb; opacity:1;">
+    The entire system runs on three small Python dictionaries.
+    To add new knowledge, you simply add a new line to the right dictionary —
+    no other code needs to change.
+  </p>
+
+  <div class="data-grid" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.06);">
+
+    <div class="data-block" style="background: #182420;">
+      <div class="data-block-title drugs">5 Drugs</div>
+      <div class="pill-list">
+        <span class="pill drug">Metformin</span>
+        <span class="pill drug">Aspirin</span>
+        <span class="pill drug">Rapamycin</span>
+        <span class="pill drug">Ibuprofen</span>
+        <span class="pill drug">Doxycycline</span>
+      </div>
+    </div>
+
+    <div class="data-block" style="background: #182420;">
+      <div class="data-block-title targets">7 Biological Targets</div>
+      <div class="pill-list">
+        <span class="pill target">AMPK</span>
+        <span class="pill target">mTOR</span>
+        <span class="pill target">Complex I</span>
+        <span class="pill target">COX-1</span>
+        <span class="pill target">COX-2</span>
+        <span class="pill target">NF-kB</span>
+        <span class="pill target">MMP-9</span>
+      </div>
+    </div>
+
+    <div class="data-block" style="background: #182420;">
+      <div class="data-block-title diseases">8 Diseases</div>
+      <div class="pill-list">
+        <span class="pill disease">Cancer</span>
+        <span class="pill disease">Aging</span>
+        <span class="pill disease">Obesity</span>
+        <span class="pill disease">Alzheimer's</span>
+        <span class="pill disease">Parkinson's</span>
+        <span class="pill disease">Colon Cancer</span>
+        <span class="pill disease">IBD</span>
+        <span class="pill disease">Arthritis</span>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="body-text" style="color: #b8c4bb; opacity:1; margin-top: 2.5rem;">
+    Real systems like EveryCure work on exactly this principle — but with
+    millions of nodes and billions of connections, traversed with machine
+    learning models to rank and filter the best candidates.
+    This is the same idea, small enough to hold in your head.
+  </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-note">MiniCure — a learning project</div>
+  <div class="disclaimer">
+    This is a simplified educational model. No results on this page
+    constitute medical advice or verified clinical findings.
+  </div>
+</footer>
+
+</body>
+</html>
